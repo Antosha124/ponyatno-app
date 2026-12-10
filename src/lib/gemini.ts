@@ -42,11 +42,6 @@ export class AiServiceConfigError extends Error {
 
 function mapGeminiError(error: unknown): Error {
   const msg = error instanceof Error ? error.message : String(error);
-  if (msg.includes("User location is not supported")) {
-    return new Error(
-      "Gemini API недоступен из текущего региона сервера. Укажите GEMINI_BASE_URL (например, ваш Cloudflare Worker из папки cloudflare-proxy/) в .env.local или используйте Demo Mode.",
-    );
-  }
   if (msg.includes("API_KEY_INVALID") || msg.includes("401") || msg.includes("403")) {
     return new Error(
       "Ключ GEMINI_API_KEY отклонён сервером Google. Проверьте .env.local.",
@@ -73,12 +68,7 @@ export async function analyzeDocumentImages(
   }
 
   const preferredModel = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
-  const baseUrl =
-    process.env.GEMINI_BASE_URL?.trim().replace(/\/+$/, "") || undefined;
-  const ai = new GoogleGenAI({
-    apiKey,
-    ...(baseUrl ? { httpOptions: { baseUrl } } : {}),
-  });
+  const ai = new GoogleGenAI({ apiKey });
 
   const imageParts: Part[] = input.images.map((image) => ({
     inlineData: {
