@@ -51,7 +51,12 @@ export async function analyzeDocumentImages(
   }
 
   const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
-  const ai = new GoogleGenAI({ apiKey });
+  const baseUrl =
+    process.env.GEMINI_BASE_URL?.trim().replace(/\/+$/, "") || undefined;
+  const ai = new GoogleGenAI({
+    apiKey,
+    ...(baseUrl ? { httpOptions: { baseUrl } } : {}),
+  });
 
   const imageParts: Part[] = input.images.map((image) => ({
     inlineData: {
