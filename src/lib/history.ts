@@ -33,8 +33,8 @@ export const DOC_TYPE_META: Record<
   },
 };
 
-const STORAGE_KEY = "ponyatno_history_v1";
-const HISTORY_EVENT = "ponyatno-history-change";
+const STORAGE_KEY = "az901_history_v1";
+const HISTORY_EVENT = "az901-history-change";
 const MAX_HISTORY_ITEMS = 40;
 const EMPTY_HISTORY: HistoryEntry[] = [];
 

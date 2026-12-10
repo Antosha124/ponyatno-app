@@ -161,11 +161,12 @@ export function UploadZone({
     <div className="space-y-5">
       <section className="space-y-1.5 px-1">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
-          Что написано в бумаге — простыми словами
+          Анализ и расшифровка документов
         </h1>
         <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
-          Сфотографируйте квитанцию ЖКХ, рецепт от врача, анализы или договор.
-          За 5 секунд объясним суть и подскажем, что делать дальше.
+          Загрузите фотографии платёжного документа ЖКХ, медицинского рецепта,
+          результатов анализов или договора. Сервис подготовит краткое резюме,
+          выявит риски и сформирует перечень действий.
         </p>
       </section>
 
@@ -226,15 +227,15 @@ export function UploadZone({
 
           <p className="text-base font-semibold text-slate-900">
             {isCompressing
-              ? "Сжимаем фото для быстрой отправки..."
+              ? "Сжатие изображений для передачи..."
               : images.length > 0
-                ? `Добавить ещё фото (${images.length}/${MAX_IMAGES})`
-                : "Сделать фото или выбрать файл"}
+                ? `Добавить изображение (${images.length}/${MAX_IMAGES})`
+                : "Выбрать или сфотографировать документ"}
           </p>
 
           <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-500 sm:text-sm">
-            До 3 фото за раз (например, страницы договора). На компьютере можно
-            перетащить сюда или вставить через{" "}
+            До 3 изображений за один запрос. На компьютере файлы можно
+            перетащить в область или вставить через{" "}
             <kbd className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-700 ring-1 ring-slate-200">
               Ctrl+V
             </kbd>
@@ -242,7 +243,7 @@ export function UploadZone({
 
           <span className="mt-4 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-medium text-slate-800 shadow-xs ring-1 ring-slate-200/90">
             <Upload className="h-4 w-4 text-slate-500" />
-            Выбрать до {MAX_IMAGES} снимков
+            Выбрать до {MAX_IMAGES} файлов
           </span>
         </div>
 
@@ -283,7 +284,7 @@ export function UploadZone({
             htmlFor="user-question"
             className="mb-1.5 block text-xs font-medium text-slate-600"
           >
-            Уточнить вопрос (необязательно)
+            Уточняющий запрос (необязательно)
           </label>
           <input
             id="user-question"
@@ -291,7 +292,7 @@ export function UploadZone({
             value={question}
             maxLength={400}
             onChange={(e) => onQuestionChange(e.target.value)}
-            placeholder="Например: «Почему в этом месяце дороже?»"
+            placeholder="Например: «Почему сумма в текущем месяце выше обычной?»"
             className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20"
           />
         </div>
@@ -313,14 +314,14 @@ export function UploadZone({
           className="mt-4 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
         >
           <Sparkles className="h-4 w-4" />
-          <span>Расшифровать понятно</span>
+          <span>Выполнить расшифровку</span>
         </button>
       </section>
 
       <section className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Попробовать без фото (Demo Mode)
+            Демонстрационные примеры
           </h2>
         </div>
 

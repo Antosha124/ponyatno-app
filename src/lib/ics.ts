@@ -31,12 +31,12 @@ export function buildIcsContent(options: CalendarEventOptions): string {
 
   const compactDate = options.deadline.replace(/-/g, "");
   const dtStamp = formatUtcTimestamp(new Date());
-  const uid = `ponyatno-${compactDate}-${Math.random().toString(36).slice(2, 10)}@ponyatno.app`;
+  const uid = `az901-${compactDate}-${Math.random().toString(36).slice(2, 10)}@az901.local`;
 
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Ponyatno//Document Helper//RU",
+    "PRODID:-//AZ901//Document Decryptor//RU",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",

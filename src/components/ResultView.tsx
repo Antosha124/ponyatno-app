@@ -113,7 +113,7 @@ export function ResultView({
           </span>
           {isDemo && (
             <span className="inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600">
-              Demo-пример
+              Демо-режим
             </span>
           )}
         </div>
@@ -128,17 +128,17 @@ export function ResultView({
         </button>
       </div>
 
-      {/* Коротко и по делу */}
+      {/* Краткое резюме */}
       <section className="rounded-2xl border border-sky-200/80 bg-gradient-to-br from-white via-white to-sky-50/60 p-5 shadow-xs">
         <p className="text-xs font-semibold uppercase tracking-wider text-sky-700">
-          Коротко и по делу
+          Краткое резюме
         </p>
         <h1 className="mt-1.5 text-xl font-bold tracking-tight text-slate-900">
           {analysis.title}
         </h1>
         {question && (
           <p className="mt-2 rounded-xl bg-slate-100/80 px-3 py-2 text-xs text-slate-600">
-            Ваш вопрос: <span className="font-medium text-slate-800">«{question}»</span>
+            Ваш запрос: <span className="font-medium text-slate-800">«{question}»</span>
           </p>
         )}
         <p className="mt-3 text-base leading-relaxed text-slate-800">
@@ -146,15 +146,15 @@ export function ResultView({
         </p>
       </section>
 
-      {/* Жёлтый блок: Проверьте вручную */}
+      {/* Требует ручной проверки */}
       {analysis.uncertainParts.length > 0 && (
         <section className="rounded-2xl border border-amber-300/90 bg-amber-50/90 p-4 sm:p-5">
           <div className="flex items-center gap-2 text-amber-900">
             <Eye className="h-5 w-5 shrink-0 text-amber-600" />
-            <h2 className="text-base font-semibold">Проверьте вручную</h2>
+            <h2 className="text-base font-semibold">Требует ручной проверки</h2>
           </div>
           <p className="mt-1 text-xs text-amber-800/90">
-            Эти фрагменты не удалось прочитать со 100% уверенностью — не угадывали, лучше сверить с оригиналом.
+            Данные фрагменты распознаны с недостаточной достоверностью — рекомендуем сверить их с оригиналом документа.
           </p>
           <ul className="mt-3 space-y-2.5">
             {analysis.uncertainParts.map((part, idx) => (
@@ -174,12 +174,14 @@ export function ResultView({
         </section>
       )}
 
-      {/* Красный блок: Подводные камни */}
+      {/* Выявленные риски */}
       {analysis.redFlags.length > 0 && (
         <section className="rounded-2xl border border-rose-200 bg-rose-50/90 p-4 sm:p-5">
           <div className="flex items-center gap-2 text-rose-900">
             <AlertOctagon className="h-5 w-5 shrink-0 text-rose-600" />
-            <h2 className="text-base font-semibold">Подводные камни</h2>
+            <h2 className="text-base font-semibold">
+              Выявленные риски и замечания
+            </h2>
           </div>
           <ul className="mt-3 space-y-2">
             {analysis.redFlags.map((flag, idx) => (
@@ -195,11 +197,11 @@ export function ResultView({
         </section>
       )}
 
-      {/* Что нужно сделать */}
+      {/* Рекомендуемые действия */}
       {analysis.actions.length > 0 && (
         <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5">
           <h2 className="text-base font-semibold text-slate-900">
-            Что нужно сделать
+            Рекомендуемые действия
           </h2>
           <div className="mt-3 space-y-2.5">
             {analysis.actions.map((action, idx) => {
@@ -277,14 +279,16 @@ export function ResultView({
         </section>
       )}
 
-      {/* Таблица приёма лекарств (для medical) */}
+      {/* Таблица приёма препаратов */}
       {analysis.docType === "medical" &&
         analysis.medSchedule &&
         analysis.medSchedule.length > 0 && (
           <section className="rounded-2xl border border-emerald-200/80 bg-white p-4 shadow-xs sm:p-5">
             <div className="flex items-center gap-2 text-slate-900">
               <Pill className="h-5 w-5 text-emerald-600" />
-              <h2 className="text-base font-semibold">Схема приёма лекарств</h2>
+              <h2 className="text-base font-semibold">
+                Схема приёма препаратов
+              </h2>
             </div>
 
             <div className="mt-3 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/80">
@@ -330,7 +334,7 @@ export function ResultView({
       {analysis.keyFacts.length > 0 && (
         <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5">
           <h2 className="text-base font-semibold text-slate-900">
-            Реквизиты и важные данные
+            Ключевые данные и реквизиты
           </h2>
           <dl className="mt-3 divide-y divide-slate-100">
             {analysis.keyFacts.map((fact, idx) => {
@@ -384,7 +388,7 @@ export function ResultView({
           >
             <div>
               <span className="block text-xs font-semibold uppercase tracking-wider text-indigo-600">
-                Готовый ответ / заявление
+                Проект ответа / заявления
               </span>
               <span className="mt-0.5 block text-sm font-semibold text-slate-900">
                 {analysis.draftReply.title}
@@ -426,14 +430,14 @@ export function ResultView({
         </section>
       )}
 
-      {/* Кнопка Поделиться расшифровкой */}
+      {/* Кнопка Поделиться сводкой */}
       <button
         type="button"
         onClick={handleShare}
         className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-900 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.99]"
       >
         <Share2 className="h-4 w-4 text-sky-600" />
-        <span>Поделиться расшифровкой</span>
+        <span>Поделиться сводкой</span>
       </button>
 
       {/* Дисклеймер */}

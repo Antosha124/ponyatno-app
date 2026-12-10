@@ -238,7 +238,7 @@ export default function HomePage() {
             }`}
           >
             <ScanText className="h-5 w-5" />
-            <span>Расшифровать</span>
+            <span>Анализ</span>
           </button>
 
           <button
@@ -258,7 +258,7 @@ export default function HomePage() {
                 </span>
               )}
             </span>
-            <span>Мои бумажки</span>
+            <span>Архив</span>
           </button>
         </div>
       </nav>

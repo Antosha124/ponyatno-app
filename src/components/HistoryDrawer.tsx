@@ -85,16 +85,16 @@ export function HistoryDrawer({
       className="fixed inset-0 z-40 flex items-end justify-center bg-slate-900/40 backdrop-blur-xs sm:items-stretch sm:justify-end"
       role="dialog"
       aria-modal="true"
-      aria-label="История расшифровок «Мои бумажки»"
+      aria-label="Архив документов"
     >
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
 
       <aside className="relative z-10 flex max-h-[88vh] w-full flex-col rounded-t-3xl bg-[#F5F7FA] shadow-2xl sm:h-full sm:max-h-none sm:max-w-md sm:rounded-l-3xl sm:rounded-tr-none">
         <div className="flex items-center justify-between border-b border-slate-200/80 bg-white px-5 py-4 rounded-t-3xl sm:rounded-tl-3xl sm:rounded-tr-none">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Мои бумажки</h2>
+            <h2 className="text-lg font-bold text-slate-900">Архив документов</h2>
             <p className="text-xs text-slate-500">
-              Хранятся только в браузере, без фотографий
+              Сведения хранятся только в браузере, без изображений
             </p>
           </div>
           <button
@@ -145,11 +145,12 @@ export function HistoryDrawer({
             <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-10 text-center">
               <p className="text-sm font-medium text-slate-700">
                 {entries.length === 0
-                  ? "Пока нет сохранённых расшифровок"
-                  : "Ничего не найдено по фильтру"}
+                  ? "Архив расшифровок пуст"
+                  : "Совпадений не найдено"}
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                Расшифруйте документ или запустите любой Demo-пример — он появится здесь.
+                Выполните анализ документа или запустите демонстрационный пример —
+                результат отобразится здесь.
               </p>
             </div>
           ) : (

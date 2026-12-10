@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 
 const STATUS_MESSAGES = [
-  "Разбираем почерк...",
-  "Переводим с канцелярского...",
-  "Ищем подводные камни...",
+  "Распознавание текста и рукописных записей...",
+  "Анализ формулировок и условий документа...",
+  "Проверка рисков, сроков и расчётов...",
 ];
 
 export function LoadingState() {
