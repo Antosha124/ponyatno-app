@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { FolderOpen, ScanText } from "lucide-react";
 import { Header } from "@/components/Header";
 import { HistoryDrawer } from "@/components/HistoryDrawer";
@@ -36,6 +42,7 @@ export default function HomePage() {
     undefined,
   );
   const [activeIsDemo, setActiveIsDemo] = useState(false);
+  const [resultKey, setResultKey] = useState(0);
 
   const history = useSyncExternalStore(
     subscribeToHistory,
@@ -45,6 +52,14 @@ export default function HomePage() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const showToast = useCallback(
     (text: string, tone: "success" | "error" = "success") => {
@@ -113,6 +128,7 @@ export default function HomePage() {
       setActiveAnalysis(analysis);
       setActiveQuestion(asked);
       setActiveIsDemo(false);
+      setResultKey((prev) => prev + 1);
       appendToHistory(analysis, asked);
       clearSelectedImages();
       setQuestion("");
@@ -131,6 +147,7 @@ export default function HomePage() {
       setActiveAnalysis(preset.analysis);
       setActiveQuestion(preset.question);
       setActiveIsDemo(true);
+      setResultKey((prev) => prev + 1);
       appendToHistory(preset.analysis, preset.question);
       setView("result");
     }, 1000);
@@ -148,6 +165,7 @@ export default function HomePage() {
     setActiveAnalysis(entry.analysis);
     setActiveQuestion(entry.question);
     setActiveIsDemo(false);
+    setResultKey((prev) => prev + 1);
     setHistoryOpen(false);
     setView("result");
   };
@@ -191,6 +209,7 @@ export default function HomePage() {
 
         {view === "result" && activeAnalysis && (
           <ResultView
+            key={resultKey}
             analysis={activeAnalysis}
             question={activeQuestion}
             isDemo={activeIsDemo}

@@ -22,11 +22,21 @@ const STRIPPED_REQUEST_HEADERS = new Set([
   "x-real-ip",
 ]);
 
+const STRIPPED_RESPONSE_HEADERS = new Set([
+  "connection",
+  "keep-alive",
+  "transfer-encoding",
+  "upgrade",
+]);
+
 function buildCorsHeaders(request) {
   const headers = new Headers();
   const origin = request.headers.get("origin");
   headers.set("Access-Control-Allow-Origin", origin || "*");
-  headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+  headers.set(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+  );
   headers.set(
     "Access-Control-Allow-Headers",
     request.headers.get("access-control-request-headers") ||
@@ -36,7 +46,7 @@ function buildCorsHeaders(request) {
   return headers;
 }
 
-export default {
+const worker = {
   async fetch(request) {
     if (request.method === "OPTIONS") {
       return new Response(null, {
@@ -59,14 +69,38 @@ export default {
     }
 
     const hasBody = request.method !== "GET" && request.method !== "HEAD";
-    const upstreamResponse = await fetch(upstreamUrl.toString(), {
-      method: request.method,
-      headers: upstreamHeaders,
-      body: hasBody ? request.body : undefined,
-      redirect: "follow",
-    });
 
-    const responseHeaders = new Headers(upstreamResponse.headers);
+    let upstreamResponse;
+    try {
+      upstreamResponse = await fetch(upstreamUrl.toString(), {
+        method: request.method,
+        headers: upstreamHeaders,
+        body: hasBody ? request.body : undefined,
+        redirect: "follow",
+      });
+    } catch {
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: 502,
+            message: "Upstream Gemini API is unreachable from proxy",
+            status: "UNAVAILABLE",
+          },
+        }),
+        {
+          status: 502,
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+        },
+      );
+    }
+
+    const responseHeaders = new Headers();
+    for (const [key, value] of upstreamResponse.headers.entries()) {
+      if (!STRIPPED_RESPONSE_HEADERS.has(key.toLowerCase())) {
+        responseHeaders.set(key, value);
+      }
+    }
+
     const origin = request.headers.get("origin");
     if (origin) {
       responseHeaders.set("Access-Control-Allow-Origin", origin);
@@ -79,3 +113,5 @@ export default {
     });
   },
 };
+
+export default worker;

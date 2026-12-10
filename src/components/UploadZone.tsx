@@ -53,9 +53,11 @@ export function UploadZone({
   const [isDragging, setIsDragging] = useState(false);
 
   const handleFiles = async (fileList: FileList | File[]) => {
-    const incoming = Array.from(fileList).filter((file) =>
+    const allFiles = Array.from(fileList);
+    const incoming = allFiles.filter((file) =>
       file.type.startsWith("image/"),
     );
+    const rejectedNonImages = allFiles.length - incoming.length;
 
     if (incoming.length === 0) {
       onError("Пожалуйста, выберите изображение (JPG, PNG или фото с камеры).");
@@ -80,10 +82,17 @@ export function UploadZone({
       );
       onImagesChange([...images, ...compressed]);
 
-      if (skippedCount > 0) {
-        onError(
-          `Добавлено ${compressed.length} фото. Лимит — 3 фото за раз, лишние пропущены.`,
-        );
+      if (skippedCount > 0 || rejectedNonImages > 0) {
+        const parts: string[] = [];
+        if (skippedCount > 0) {
+          parts.push(
+            `Добавлено ${compressed.length} фото (лимит — ${MAX_IMAGES} фото за раз).`,
+          );
+        }
+        if (rejectedNonImages > 0) {
+          parts.push("Файлы, не являющиеся изображениями, пропущены.");
+        }
+        onError(parts.join(" "));
       }
     } catch (err) {
       onError(
@@ -189,7 +198,11 @@ export function UploadZone({
             e.preventDefault();
             setIsDragging(true);
           }}
-          onDragLeave={() => setIsDragging(false)}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              setIsDragging(false);
+            }
+          }}
           onDrop={(e) => {
             e.preventDefault();
             setIsDragging(false);

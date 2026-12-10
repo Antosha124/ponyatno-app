@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, Trash2, X } from "lucide-react";
 import { DOC_TYPE_META, type HistoryEntry } from "@/lib/history";
 import type { DocType } from "@/lib/schema";
@@ -47,6 +47,17 @@ export function HistoryDrawer({
 }: HistoryDrawerProps) {
   const [filter, setFilter] = useState<FilterType>("all");
   const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
 
   const filteredEntries = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();

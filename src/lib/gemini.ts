@@ -40,6 +40,28 @@ export class AiServiceConfigError extends Error {
   }
 }
 
+function mapGeminiError(error: unknown): Error {
+  const msg = error instanceof Error ? error.message : String(error);
+  if (msg.includes("User location is not supported")) {
+    return new Error(
+      "Gemini API недоступен из текущего региона сервера. Укажите GEMINI_BASE_URL (например, ваш Cloudflare Worker из папки cloudflare-proxy/) в .env.local или используйте Demo Mode.",
+    );
+  }
+  if (msg.includes("API_KEY_INVALID") || msg.includes("401") || msg.includes("403")) {
+    return new Error(
+      "Ключ GEMINI_API_KEY отклонён сервером Google. Проверьте .env.local.",
+    );
+  }
+  if (msg.includes("429") || msg.includes("RESOURCE_EXHAUSTED")) {
+    return new Error(
+      "Превышен лимит запросов к Gemini API. Подождите минуту и попробуйте снова.",
+    );
+  }
+  return error instanceof Error
+    ? error
+    : new Error("Не удалось расшифровать документ. Попробуйте ещё раз.");
+}
+
 export async function analyzeDocumentImages(
   input: AnalyzeRequest,
 ): Promise<DocumentAnalysis> {
@@ -50,7 +72,7 @@ export async function analyzeDocumentImages(
     );
   }
 
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const preferredModel = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
   const baseUrl =
     process.env.GEMINI_BASE_URL?.trim().replace(/\/+$/, "") || undefined;
   const ai = new GoogleGenAI({
@@ -73,18 +95,46 @@ export async function analyzeDocumentImages(
     userPromptLines.push(`Уточняющий вопрос от пользователя: «${input.question}»`);
   }
 
-  const response = await ai.models.generateContent({
-    model,
-    contents: [...imageParts, { text: userPromptLines.join("\n") }],
-    config: {
-      systemInstruction: SYSTEM_PROMPT,
-      temperature: 0.1,
-      responseMimeType: "application/json",
-      responseSchema: GEMINI_RESPONSE_SCHEMA,
-    },
-  });
+  const candidateModels = Array.from(
+    new Set([preferredModel, "gemini-3.5-flash", "gemini-3.5-flash-lite"]),
+  );
 
-  const rawText = response.text?.trim();
+  let rawText: string | undefined;
+  let lastError: unknown;
+
+  for (const model of candidateModels) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: [...imageParts, { text: userPromptLines.join("\n") }],
+        config: {
+          systemInstruction: SYSTEM_PROMPT,
+          temperature: 0.1,
+          responseMimeType: "application/json",
+          responseSchema: GEMINI_RESPONSE_SCHEMA,
+        },
+      });
+      rawText = response.text?.trim();
+      lastError = undefined;
+      break;
+    } catch (error) {
+      lastError = error;
+      const msg = error instanceof Error ? error.message : String(error);
+      if (
+        msg.includes("404") ||
+        msg.includes("no longer available") ||
+        msg.includes("not found")
+      ) {
+        continue;
+      }
+      throw mapGeminiError(error);
+    }
+  }
+
+  if (lastError) {
+    throw mapGeminiError(lastError);
+  }
+
   if (!rawText) {
     throw new Error("Модель вернула пустой ответ. Попробуйте ещё раз.");
   }
